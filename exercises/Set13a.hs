@@ -95,7 +95,22 @@ checkCapitals (a, b) = if f a && f b
 --     ==> Just "a"
 
 winner :: [(String,Int)] -> String -> String -> Maybe String
-winner scores player1 player2 = todo
+-- winner scores player1 player2 = let score1 = lookup player1 scores
+--                                     score2 = lookup player2 scores
+--                                     isNothing :: Maybe a -> Bool
+--                                     isNothing Nothing = True
+--                                     isNothing _       = False
+--                                 in  if isNothing score1 || isNothing score2
+--                                     then Nothing
+--                                     else if score1 >= score2
+--                                     then Just player1
+--                                     else Just player2
+
+winner scores player1 player2 = do score1 <- lookup player1 scores
+                                   score2 <- lookup player2 scores
+                                   if score1 >= score2
+                                   then Just player1
+                                   else Just player2
 
 ------------------------------------------------------------------------------
 -- Ex 3: given a list of indices and a list of values, return the sum
@@ -112,8 +127,18 @@ winner scores player1 player2 = todo
 --  selectSum [0..10] [4,6,9,20]
 --    Nothing
 
+safeIndex :: [a] -> Int -> Maybe a
+safeIndex xs i = if i < 0 || i >= length xs
+                 then Nothing
+                 else Just (xs !! i)
+
 selectSum :: Num a => [a] -> [Int] -> Maybe a
-selectSum xs is = todo
+selectSum xs is = go xs is 0
+  where go xs []     sm = Just sm
+        go xs (i:is) sm = do val <- safeIndex xs i
+                             go xs is (sm + val)
+
+
 
 ------------------------------------------------------------------------------
 -- Ex 4: Here is the Logger monad from the course material. Implement
