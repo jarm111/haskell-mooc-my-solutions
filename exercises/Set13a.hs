@@ -171,8 +171,23 @@ instance Applicative Logger where
   pure = return
   (<*>) = ap
 
+-- countAndLog :: Show a => (a -> Bool) -> [a] -> Logger Int
+-- countAndLog f (x:xs)
+--   | f x             = do msg (show x)
+--                          tick
+--   | otherwise       = do countAndLog f xs
+--   where tick :: State Int Int
+--         tick = do n <- get
+--                   put (n+1)
+--                   return n
+
 countAndLog :: Show a => (a -> Bool) -> [a] -> Logger Int
-countAndLog = todo
+countAndLog f ls = go f ls 0
+  where go f []     count   = return count
+        go f (x:xs) count
+          | f x             = do msg (show x)
+                                 go f xs (count + 1)
+          | otherwise       = do go f xs count
 
 ------------------------------------------------------------------------------
 -- Ex 5: You can find the Bank and BankOp code from the course
