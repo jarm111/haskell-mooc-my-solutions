@@ -56,7 +56,7 @@ split s = if elem ' ' s
 -- unchanged if they don't contain numbers. Otherwise Nothing is
 -- returned.
 checkNumber :: (String, String) -> Maybe (String, String)
-checkNumber (a, b) = if f a || f b 
+checkNumber (a, b) = if f a || f b
                      then Nothing
                      else Just (a, b)
                        where f = any isNumber
@@ -65,7 +65,7 @@ checkNumber (a, b) = if f a || f b
 -- unchanged if both start with a capital letter. Otherwise Nothing is
 -- returned.
 checkCapitals :: (String, String) -> Maybe (String, String)
-checkCapitals (a, b) = if f a && f b 
+checkCapitals (a, b) = if f a && f b
                        then Just (a, b)
                        else Nothing
                          where f = isUpper . head
@@ -204,7 +204,8 @@ exampleBank :: Bank
 exampleBank = (Bank (Map.fromList [("harry",10),("cedric",7),("ginny",1)]))
 
 balance :: String -> BankOp Int
-balance accountName = todo
+balance accountName = BankOp balanceHelper
+  where balanceHelper (Bank bank) = (Map.findWithDefault 0 accountName bank, Bank bank)
 
 ------------------------------------------------------------------------------
 -- Ex 6: Using the operations balance, withdrawOp and depositOp, and
@@ -222,7 +223,7 @@ balance accountName = todo
 --     ==> ((),Bank (fromList [("cedric",7),("ginny",1),("harry",10)]))
 
 rob :: String -> String -> BankOp ()
-rob from to = todo
+rob from to = balance from +> withdrawOp from +> depositOp to
 
 ------------------------------------------------------------------------------
 -- Ex 7: using the State monad, write the operation `update` that first
@@ -234,7 +235,7 @@ rob from to = todo
 --    ==> ((),7)
 
 update :: State Int ()
-update = todo
+update = get >>= \x -> put (x * 2 + 1)
 
 ------------------------------------------------------------------------------
 -- Ex 8: Checking that parentheses are balanced with the State monad.
@@ -262,7 +263,11 @@ update = todo
 --   parensMatch "(()))("      ==> False
 
 paren :: Char -> State Int ()
-paren = todo
+paren c
+  | c == '(' = get >>= \x -> put (if x == (-1) then (-1) else x + 1)
+  | c == ')' = get >>= \x -> put (max (x - 1) (-1))
+
+
 
 parensMatch :: String -> Bool
 parensMatch s = count == 0
